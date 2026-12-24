@@ -1,0 +1,2 @@
+Copy C:\maps\output\pa_tracts_2024.geojson into this folder.
+Do NOT copy census_API_key.txt here.

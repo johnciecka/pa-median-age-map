@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PA Median Age Map</title>
+  <meta
+    name="description"
+    content="Interactive census-tract choropleth map of median age across Pennsylvania using U.S. Census Bureau ACS 2020–2024 5-year estimates (Table B01002)."
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css"
+    crossorigin="anonymous"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar" aria-label="Map controls">
+      <div class="sidebar-header">
+        <div class="header-row">
+          <h1>PA Median Age Map</h1>
+          <button
+            type="button"
+            id="btn-reset-view"
+            class="icon-btn"
+            title="Reset view to all of Pennsylvania"
+          >
+            Reset View
+          </button>
+        </div>
+        <p id="dataset-subtitle">ACS 2020–2024 5-Year (Table B01002) &bull; Census Tracts</p>
+        <div id="status" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">1. Display &amp; Filters</div>
+
+        <label for="metric-select">Metric</label>
+        <select id="metric-select">
+          <option value="median_age" selected>Median Age — Total (B01002_001E)</option>
+          <option value="male_med_age">Median Age — Male (B01002_002E)</option>
+          <option value="female_med_age">Median Age — Female (B01002_003E)</option>
+          <option value="age_gap_f_minus_m">Age Gap: Female &minus; Male (years)</option>
+        </select>
+
+        <label for="county-select">Focus County</label>
+        <select id="county-select">
+          <option value="">All Pennsylvania (67 counties)</option>
+        </select>
+
+        <div class="slider-line">
+          <div class="slider-label">
+            <span>Hide tracts with Pop &lt;</span>
+            <strong id="min-pop-val">100</strong>
+          </div>
+          <input type="range" id="min-pop" min="0" max="1500" step="50" value="100" />
+        </div>
+
+        <div class="slider-line">
+          <div class="slider-label">
+            <span>Flag / fade MOE &gt;</span>
+            <strong id="max-moe-val">&plusmn;10 yrs</strong>
+          </div>
+          <input type="range" id="max-moe" min="2" max="25" step="1" value="10" />
+        </div>
+
+        <label class="checkbox-line">
+          <input type="checkbox" id="toggle-fade-moe" checked />
+          Fade high-MOE tracts (keeps them hoverable)
+        </label>
+
+        <div class="slider-line">
+          <div class="slider-label">
+            <span>Layer Opacity</span>
+            <strong id="opacity-val">75%</strong>
+          </div>
+          <input type="range" id="opacity-slider" min="20" max="100" step="5" value="75" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">2. Jump to Tract</div>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search county, tract #, or GEOID..."
+          autocomplete="off"
+        />
+        <div id="search-results" role="listbox" aria-label="Search results"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title" id="stats-title">3. Statewide Summary</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="k">Tracts</div>
+            <div class="v" id="stat-count">—</div>
+            <div class="sub" id="stat-suppressed">Filtered / N/A: —</div>
+          </div>
+          <div class="stat-card">
+            <div class="k">Total Pop</div>
+            <div class="v" id="stat-pop">—</div>
+            <div class="sub" id="stat-median-of">Midpoint: —</div>
+          </div>
+          <div class="stat-card clickable" id="card-youngest" title="Click to zoom to youngest tract">
+            <div class="k">Youngest</div>
+            <div class="v" id="stat-young">—</div>
+            <div class="sub" id="stat-young-name">—</div>
+          </div>
+          <div class="stat-card clickable" id="card-oldest" title="Click to zoom to oldest tract">
+            <div class="k">Oldest</div>
+            <div class="v" id="stat-old">—</div>
+            <div class="sub" id="stat-old-name">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <details>
+          <summary>Load a Different Local GeoJSON</summary>
+          <div class="small-help" style="margin-bottom:6px;">
+            Preview an updated ACS GeoJSON (e.g., 2021–2025) or a subset file directly from your computer without uploading it.
+          </div>
+          <input type="file" id="geojson-file" accept=".geojson,.json" />
+        </details>
+        <p class="small-help source-note">
+          Data: U.S. Census Bureau, ACS 5-Year Table B01002 &amp; B01003. Hover any tract to inspect; click to pin &amp; zoom (press <code>Esc</code> to unpin). Place labels float above the age layer via OpenFreeMap Positron.
+        </p>
+      </div>
+    </aside>
+
+    <main id="map-wrap">
+      <div id="map"></div>
+
+      <button
+        type="button"
+        id="btn-toggle-sidebar"
+        aria-expanded="true"
+        title="Hide or show control panel"
+      >
+        Hide Panel
+      </button>
+
+      <div id="hover-card" class="hover-card" aria-live="polite">
+        <div class="hc-name">Hover any census tract</div>
+        <div class="hc-meta">Click a tract to pin its details and zoom in.</div>
+      </div>
+
+      <div id="map-legend" class="legend" aria-label="Color legend"></div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
